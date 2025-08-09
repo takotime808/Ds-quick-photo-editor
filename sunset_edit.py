@@ -1,3 +1,4 @@
+# Copyright (c) 2025 takotime808
 """Utilities for enhancing beach engagement photos taken near sunset."""
 
 from PIL import Image, ImageEnhance

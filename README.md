@@ -3,7 +3,7 @@
 
 # Computational Photography Tool App #
 
-<!-- [![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://distributions-and-metrics.streamlit.app/) -->
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://ds-quick-edits.streamlit.app/)
 [![Python](https://img.shields.io/badge/python-3.10.16%2B-blue.svg)](https://www.python.org/)
 <!-- [![Docs](https://img.shields.io/badge/docs-online-blue.svg)](https://takotime808.github.io/multioutreg/) -->
 
