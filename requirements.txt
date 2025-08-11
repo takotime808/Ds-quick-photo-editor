@@ -11,3 +11,7 @@ pillow==9.3.0
 # For random page
 altair
 pandas
+
+# for `new_edit.py`
+opencv-python
+rawpy   # only needed if you want to read .CR3

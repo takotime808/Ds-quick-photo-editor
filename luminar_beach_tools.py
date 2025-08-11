@@ -9,7 +9,6 @@ purposes only.
 from __future__ import annotations
 
 from dataclasses import dataclass
-# from typing import Tuple
 
 import numpy as np
 from PIL import Image, ImageFilter
@@ -25,6 +24,15 @@ class EnhancementConfig:
     sky_boost: float = 1.5
     skin_smooth_radius: float = 1.0
     vignette_strength: float = 0.3
+    exposure_compensation: float = 0.9
+    hdr_strength: float = 0.5
+
+
+def compensate_exposure(image: Image.Image, factor: float = 0.9) -> Image.Image:
+    """Reduce overall brightness to recover highlights."""
+    arr = np.array(image).astype(float)
+    arr *= factor
+    return Image.fromarray(np.clip(arr, 0, 255).astype("uint8"))
 
 
 def enhance_warmth(image: Image.Image, factor: float = 1.15) -> Image.Image:
@@ -43,6 +51,12 @@ def enhance_sky(image: Image.Image, boost: float = 1.5) -> Image.Image:
     arr *= gradient
     arr = np.clip(arr, 0, 255).astype("uint8")
     return Image.fromarray(arr)
+
+
+def apply_hdr(image: Image.Image, strength: float = 0.5) -> Image.Image:
+    """Boost local contrast for a subtle HDR effect."""
+    percent = int(200 * strength)
+    return image.filter(ImageFilter.UnsharpMask(radius=2, percent=percent, threshold=3))
 
 
 def smooth_skin(image: Image.Image, radius: float = 1.0) -> Image.Image:
@@ -66,25 +80,14 @@ def apply_vignette(image: Image.Image, strength: float = 0.3) -> Image.Image:
 def auto_enhance(image: Image.Image, config: EnhancementConfig | None = None) -> Image.Image:
     """Run a sequence of enhancements mimicking a Luminar preset."""
     cfg = config or EnhancementConfig()
-    img = enhance_warmth(image, cfg.warmth)
+    img = compensate_exposure(image, cfg.exposure_compensation)
+    img = enhance_warmth(img, cfg.warmth)
     img = enhance_sky(img, cfg.sky_boost)
+    img = apply_hdr(img, cfg.hdr_strength)
     img = smooth_skin(img, cfg.skin_smooth_radius)
     img = apply_vignette(img, cfg.vignette_strength)
     return img
 
-
-# if __name__ == "__main__":  # pragma: no cover - simple usage demo
-
-#     here = Path(__file__).resolve().parent
-#     sample_path = here / "images" / "2Q6A4191.JPG"
-#     if sample_path.exists():
-#         original = Image.open(sample_path)
-#         enhanced = auto_enhance(original)
-#         out_path = here / "images" / "_out" / "enhanced_sample.jpg"
-#         enhanced.save(out_path)
-#         print(f"Enhanced image saved to {out_path}")
-#     else:
-#         print("Sample image not found. Place an image at images/zebra.jpg or images/2Q6A4191.JPG to run demo.")
 
 if __name__ == "__main__":
 
